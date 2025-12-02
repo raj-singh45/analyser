@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Lecture Analyser</title>
+  <style>
+    body {
+  font-family: Arial, sans-serif;
+  background: #f0f0f0; /* as requested */
+  margin: 0;
+  padding: 20px;
+  color: #111;
+}
+
+/* Container & Panels */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+margin-top: 4px;
+}
+
+.panel {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  transition: box-shadow 0.3s ease;
+}
+
+.panel:hover {
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+/* Labels & Textarea */
+label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 6px;
+}
+
+textarea {
+  width: 80%;
+  margin-top: 4px;
+  min-height: 150px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  resize: vertical;
+  transition: border 0.3s ease, box-shadow 0.3s ease;
+}
+
+textarea:focus {
+  border-color: #0066ff;
+ 
+}
+/* Button base style */
+button {
+  background: #fff;         /* Normal: white background */
+  color: #0066ff;           /* Normal: blue text */
+  border: 2px solid #0066ff;/* Blue border */
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  display:inline-block;
+  transition: all 0.5s ease; /* Smooth hover effect */
+}
+
+/* Hover effect */
+button:hover {
+  background: #0066ff;      /* Blue background */
+  color: #fff;              /* White text */
+  font-weight: 600;         /* Slightly bolder */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.17); /* Shadow */
+}
+
+/* Optional: Ghost buttons */
+button.ghost {
+  background: #fff;
+  color: #0066ff;
+  border: 2px solid #0066ff;
+}
+
+button.ghost:hover {
+  background: #0066ff;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  transform: translateY(-2px);
+}
+
+
+
+/* Controls */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Output Boxes */
+.output-box {
+  min-height: 80px;
+  padding: 10px;
+  border: 1px dashed #ccc;
+  border-radius: 6px;
+  background: #fefefe;
+  margin-top: 8px;
+  position: relative;
+}
+
+.output-box h3 {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* Keywords */
+.keywords span {
+  background: #e0f0ff;
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-right: 4px;
+  font-size: 12px;
+}
+
+/* Bullet points heading */
+#bullets-heading {
+  font-weight: bold;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .row {
+    flex-direction: column;
+  }
+  button, input[type="range"] {
+    width: 100%;
+  }
+  .controls {
+    flex-direction: column;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Smart Lecture Analyser</h1>
+
+    <!-- Lecture Input -->
+    <div class="panel">
+      <label>Provide Lecture</label>
+      <p class="meta">Paste transcript, record live, or upload .txt file</p>
+
+      <div class="row">
+        <div class="col">
+          <button id="recBtn">Start Recording</button>
+          <button id="stopRecBtn" class="ghost">Stop</button>
+          <span id="recStatus" class="meta">Idle</span>
+          <textarea id="transcript" placeholder="Transcript will appear here..."></textarea>
+        </div>
+
+        <div class="col">
+          <label>Upload transcript (.txt)</label>
+          <input type="file" id="fileInput" accept=".txt">
+
+          <div class="controls">
+            <button id="clearBtn" class="ghost">Clear Transcript</button>
+            <button id="sampleBtn" class="ghost">Load Sample Lecture</button>
+            <button id="historyBtn" class="ghost">View Saved Summaries</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summarization Settings -->
+    <div class="panel">
+      <label>Summary Settings</label>
+      <div>
+        <label for="numSent">Summary length: <span id="numVal">4 sentences</span></label>
+        <input type="range" id="numSent" min="1" max="12" value="4" style="width:100%;">
+      </div>
+
+      <div class="controls">
+        <button id="summBtn">Generate Summary</button>
+        <button id="keywordsBtn" class="ghost">Extract Keywords</button>
+        <button id="notesBtn" class="ghost">Generate Bullet Notes</button>
+        <button id="downloadBtn" class="ghost">Download Summary</button>
+        <button id="saveBtn" class="ghost">Save Summary to DB</button>
+       <button onclick="window.location.href='history.html'" class="ghost">View Saved Summaries</button>
+
+      </div>
+    </div>
+
+    <!-- Output -->
+    <div class="panel">
+      <label>Output</label>
+      <div class="output-box" id="summary"></div>
+      <div class="keywords" id="keywords"></div>
+      <div class="output-box" id="bullets"></div>
+    </div>
+
+    <div class="panel note">
+      Tips: Keep transcript clean for better summary results.
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

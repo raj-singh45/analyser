@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Lecture History</title>
+<style>
+  body{font-family:Arial,sans-serif;padding:20px;background:#f7f8fb;}
+  table{width:100%;border-collapse:collapse;margin-top:20px;}
+  th, td{padding:10px;border:1px solid #ddd;text-align:left;}
+  th{background:#0066ff;color:#fff;}
+  button{padding:6px 10px;border:none;border-radius:6px;cursor:pointer;}
+  .viewBtn{background:#28a745;color:#fff;}
+  .delBtn{background:#dc3545;color:#fff;}
+  /* Modal */
+  #modal{display:none;position:fixed;top:10%;left:50%;transform:translateX(-50%);background:#fff;padding:20px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.2);max-width:600px;width:90%;z-index:100;}
+  #modal h3,#modal h4{margin:10px 0 5px;}
+  #closeModal{float:right;background:#ff5722;color:#fff;padding:4px 8px;border-radius:4px;}
+</style>
+</head>
+<body>
+
+<h1>Smart Lecture History</h1>
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Summary Preview</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody id="historyBody"></tbody>
+</table>
+
+<!-- Modal -->
+<div id="modal">
+  <button id="closeModal">Close</button>
+  <h3>Summary</h3>
+  <p id="modalSummary"></p>
+
+  <h4>Keywords</h4>
+  <p id="modalKeywords"></p>
+
+  <h4>Bullet Points</h4>
+  <div id="modalBullets"></div>
+</div>
+
+<script>
+async function loadHistory() {
+  const res = await fetch("/api/summaries");
+  const data = await res.json();
+
+  const tableBody = document.getElementById("historyBody");
+  tableBody.innerHTML = "";
+
+  data.forEach(item => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item._id}</td>
+      <td>${item.summaryText.substring(0, 50)}...</td>
+      <td>
+        <button class="viewBtn" data-id="${item._id}">View</button>
+        <button class="delBtn" data-id="${item._id}">Delete</button>
+      </td>
+    `;
+    tableBody.appendChild(tr);
+  });
+
+  // View button click
+  document.querySelectorAll(".viewBtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-id");
+      const item = data.find(d => d._id === id);
+
+      document.getElementById("modalSummary").textContent = item.summaryText;
+      document.getElementById("modalKeywords").textContent = item.keywords.join(", ");
+
+      // Bullets render
+      const bulletsEl = document.getElementById("modalBullets");
+      bulletsEl.innerHTML = "";
+      if(item.bulletPoints && item.bulletPoints.length){
+        const ul = document.createElement("ul");
+        item.bulletPoints.forEach(b => {
+          const li = document.createElement("li");
+          li.textContent = b;
+          ul.appendChild(li);
+        });
+        bulletsEl.appendChild(ul);
+      }
+
+      document.getElementById("modal").style.display = "block";
+    });
+  });
+
+  // Delete button
+  document.querySelectorAll(".delBtn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-id");
+      if(confirm("Are you sure?")){
+        await fetch(`/api/summaries/${id}`, { method: "DELETE" });
+        loadHistory();
+      }
+    });
+  });
+}
+
+// Close modal
+document.getElementById("closeModal").addEventListener("click", ()=>{
+  document.getElementById("modal").style.display = "none";
+});
+
+loadHistory();
+</script>
+</body>
+</html>
